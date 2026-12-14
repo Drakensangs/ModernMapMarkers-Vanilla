@@ -1,26 +1,20 @@
 # 🗺️ **ModernMapMarkers** (Vanilla 1.12.1)
 
-A lightweight addon that places markers on the world map for dungeons, raids, world bosses, boats, zeppelins, trams & portals.
+> [!IMPORTANT]
+> **ModernMapMarkers** requires [**ClassicAPI**](https://github.com/brues-code/ClassicAPI) in order to function.
 
-## ✨ **Features**
-
- **Filter Markers** dropdown menu. Enable/disable marker types & filter transports and portals by faction.
-
- **Find Marker** dropdown menu. Browse markers by continent and type, click any entry to change the map directly to it with a glow, pulse & ping highlight.
-
- **Transport navigation**. click any transport marker (boat, zeppelin, tram, portal) to instantly change the map to its destination. Dual destination markers show a left/right click hint for each route.
- 
- **Atlas** & **AtlasQuest** support. Click any dungeon, raid and world boss markers to open up the coresponding Atlas page.
-
-**Atlas-CFM** support. Make sure to disable Arthas-CFM's map markers from its options menu.
-
- **pfUI** & **ShaguTweaks** support.
- 
- Type **/mmm** to enable/disable the world map dropdown menus.
- 
- Type **/mmm hints** to enable/disable transport marker click hints.
-
- Optional portals feature that may be of use on some servers.
+[**tilare**](https://github.com/tilare)'s [**ModernMapMarkers**](https://github.com/tilare/ModernMapMarkers) for Vanilla 1.12.1 with the following features:
+ - markers on the world map for dungeons, raids, world bosses, boats, zeppelins, trams & portals (no portal markers are placed, but it's a useful feature in case your server makes use of them)
+ - dropdown menu to enable/disable marker types and filter transport & portal markers by faction
+ - dropdown menu to browse markers by continent and type and change the map to the selected marker with a glow, pulse and ping sound
+ - click any transport marker (boat, zeppelin, tram, portal) to change the map to its destination; dual destination markers show a left/right click hint for each route
+ - marker size slider
+ - toggleable continent markers
+ - option to filter default Blizzard Points of Interest (towns & capitals)
+ - [**ShaguTweaks**](https://github.com/shagu/ShaguTweaks) & [**ShaguTweaks-ClassicAPI**](https://octowow.st/git/OEVG/ShaguTweaks-ClassicAPI) support
+ - [**pfUI**](https://github.com/brues-code/pfUI) support; dropdown menus and their contents are skinned for pfUI when it's enabled
+ - [**DungeonMapsVanilla**](https://github.com/Drakensangs/DungeonMapsVanilla) support; right clicking a dungeon/raid marker will open the corresponding DMV map
+ - [**Atlas**](https://warperia.com/addon-vanilla/atlasloot-enhanced/) & [**Atlas-CFM**](https://octowow.st/git/OEVG/Atlas-CFM) support; clicking any dungeon, raid and world boss markers will open the corresponding Atlas page; if using Atlas-CFM, make sure to disable its map markers
 
 ## 👨‍💻 **Authors**
 
@@ -35,8 +29,10 @@ Vanilla 1.12.1 version: Drakensangs
 ## 📸 **Screenshots**
 
 <img width="439" height="507" alt="Untitled" src="https://github.com/user-attachments/assets/4cbc075c-edfb-4131-99a7-7ff1dd4a7412" />
-<img width="224" height="482" alt="Untitled" src="https://github.com/user-attachments/assets/ba98b1f7-789f-4b57-8de2-18dbd842df68" />
+<img width="283" height="535" alt="mmmfilter" src="https://github.com/user-attachments/assets/ae7b88f4-f242-4727-bc59-3a9e839aaa43" />
 <img width="592" height="305" alt="Untitled" src="https://github.com/user-attachments/assets/815a90a6-9940-4fd3-9b73-fa655ae3e9ec" />
 <img width="659" height="492" alt="Untitled4" src="https://github.com/user-attachments/assets/4937930a-a429-4bda-8558-76dfde689289" />
 <img width="759" height="352" alt="Untitled3" src="https://github.com/user-attachments/assets/24d89e0e-af29-4095-a862-28b344ff253b" />
 <img width="1714" height="956" alt="Untitled4" src="https://github.com/user-attachments/assets/b9588573-75e4-46dc-a7d1-bd3c6143ea98" />
+<img width="1917" height="1439" alt="mmmcontinent" src="https://github.com/user-attachments/assets/01f9c94e-a16c-48a3-8c53-26533a72e05e" />
+<img width="1381" height="1091" alt="mmmoptions" src="https://github.com/user-attachments/assets/ef3c9323-57e9-40d5-8c74-1d7a8dc81dd4" />
