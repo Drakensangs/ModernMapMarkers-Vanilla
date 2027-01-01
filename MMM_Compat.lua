@@ -7,15 +7,10 @@ local L = MMM.L
 local pairs		  = pairs
 local type		  = type
 local pcall		  = pcall
-local format	  = string.format
 local getn		  = table.getn
 local math_max	  = math.max
 local math_min	  = math.min
 local math_random = math.random
-
-local function Print(text)
-	DEFAULT_CHAT_FRAME:AddMessage("|cFFFF0000" .. text .. "|r")
-end
 
 local SOUND_CLICK = "Sound\\Interface\\uCharacterSheetOpen.wav"
 
@@ -49,9 +44,16 @@ local DMV_MARKER_MAPS = {
 		{129}, {47}, {509}, {531}, {43}, {209},
 	},
 	[2] = {
-		{230}, {469}, {36}, {90}, {229}, {409}, {533},
+		{230}, {469}, {36}, {90}, {229}, {409}, {533, 5},
 		{189, 3}, {189, 4}, {189}, {189, 2}, {289}, {33},
 		{34}, {329}, {109}, {70}, {229, 4}, {309},
+	},
+}
+
+local DMV_FLOOR_OVERRIDES = {
+	[2] = {
+		[4] = {[L["Workshop Entrance"]] = 3},
+		[15] = {[L["Back Gate"]] = 2},
 	},
 }
 
@@ -364,6 +366,15 @@ local function DoAtlasPopulateDropdowns()
 	end
 end
 
+local function UpdateAtlasDropdowns()
+	if IsCFMBackend() then
+		if AtlasCFM.UpdateDropdownLabels then AtlasCFM.UpdateDropdownLabels() end
+	else
+		if AtlasFrameDropDownType_OnShow then AtlasFrameDropDownType_OnShow() end
+		if AtlasFrameDropDown_OnShow then AtlasFrameDropDown_OnShow() end
+	end
+end
+
 -- ============================================================
 -- Atlas sort modes
 -- ============================================================
@@ -464,6 +475,7 @@ local function CFM_OpenMap(zoneKey)
 		backdrop:SetFrameLevel(math_max(AtlasCFMFrame:GetFrameLevel() - 1, 0))
 	end
 	AtlasCFMFrame:Show()
+	UpdateAtlasDropdowns()
 	if AtlasCFMLootItemsFrame then
 		AtlasCFMLootItemsFrame.StoredElement = nil
 		AtlasCFMLootItemsFrame.StoredMenu	 = nil
@@ -529,6 +541,7 @@ local function HookAtlasToggle()
 					AtlasOptions.AtlasZone = savedZone
 					original_Atlas_Toggle()
 				end)
+				UpdateAtlasDropdowns()
 			else
 				original_Atlas_Toggle()
 			end
@@ -615,13 +628,11 @@ function MMM.OpenWorldBoss(target)
 			cfmBossID = CFM_WORLD_BOSS_BOSS_ID[bossKey]
 		end
 		if not zoneKey then
-			Print(format(L["No Atlas data found for \"%s\"."], bossName))
 			return
 		end
 		PlaySoundFile(SOUND_CLICK)
 		CloseFullscreenWorldMap()
 		if not CFM_OpenMap(zoneKey) then
-			Print(format(L["Atlas-CFM map not found for \"%s\"."], bossName))
 			return
 		end
 		-- Select the boss in the list and show its loot.
@@ -663,7 +674,6 @@ function MMM.OpenWorldBoss(target)
 			atlasIndex = 2
 		end
 		if not (dataID and atlasIndex) then
-			Print(format(L["No Atlas data found for \"%s\"."], bossName))
 			return
 		end
 		PlaySoundFile(SOUND_CLICK)
@@ -681,12 +691,10 @@ function MMM.OpenWorldBoss(target)
 			mmmAtlasZone = atlasIndex
 			mmmZoneID = ATLAS_DROPDOWNS[3] and ATLAS_DROPDOWNS[3][atlasIndex]
 		end)
+		UpdateAtlasDropdowns()
 		-- AtlasLoot needs the Atlas page to be drawn first.
 		C_Timer.After(0.1, function()
-			local ok = pcall(AtlasLoot_ShowBossLoot, dataID, displayName, AtlasFrame)
-			if not ok then
-				Print(L["Error loading AtlasLoot data."])
-			end
+			pcall(AtlasLoot_ShowBossLoot, dataID, displayName, AtlasFrame)
 		end)
 	end
 end
@@ -716,8 +724,13 @@ function MMM.OpenDungeonMap(target)
 	UIDropDownMenu_AddButton = addButton
 	if not ok or not selectMap then return false end
 
+	local floor = map[2]
+	local overrides = DMV_FLOOR_OVERRIDES[target.continent]
+	local floors = overrides and overrides[target.atlasID]
+	if floors then floor = floors[target.comment] or floor end
+
 	selectMap()
-	if map[2] then DMV_LevelDropDown_SetFloor(map[2]) end
+	if floor then DMV_LevelDropDown_SetFloor(floor) end
 	PlaySoundFile(SOUND_CLICK)
 	return true
 end
@@ -734,12 +747,9 @@ function MMM.OpenAtlas(target)
 		local continentMap = CFM_CONTINENT_ID_MAP[target.continent]
 		local zoneKey = continentMap and continentMap[atlasID]
 		if not zoneKey then
-			Print(L["Atlas-CFM: no map for this marker."])
 			return
 		end
-		if not CFM_OpenMap(zoneKey) then
-			Print(L["Atlas-CFM map not found for this marker."])
-		end
+		CFM_OpenMap(zoneKey)
 	else
 		local atlasType = ATLAS_CONTINENT_MAP[target.continent]
 		if not (AtlasFrame and AtlasOptions and Atlas_Refresh and atlasType) then return end
@@ -758,6 +768,7 @@ function MMM.OpenAtlas(target)
 			mmmAtlasZone = atlasID
 			mmmZoneID = ATLAS_DROPDOWNS[atlasType] and ATLAS_DROPDOWNS[atlasType][atlasID]
 		end)
+		UpdateAtlasDropdowns()
 		if AtlasQuestFrame then AtlasQuestFrame:Show() end
 	end
 end

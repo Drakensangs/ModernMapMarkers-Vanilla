@@ -49,14 +49,6 @@ L["Show markers on the continent maps."] = "在大陸地圖上顯示標記。"
 L["Marker Size"] = "標記大小"
 L["Change the size of the markers on the world map."] = "變更世界地圖上標記的大小。"
 
--- Chat messages
-L["No Atlas data found for \"%s\"."] = "找不到「%s」的 Atlas 資料。"
-L["Atlas-CFM map not found for \"%s\"."] = "找不到「%s」的 Atlas-CFM 地圖。"
-L["Atlas-CFM: no map for this marker."] = "Atlas-CFM：此標記沒有對應的地圖。"
-L["Atlas-CFM map not found for this marker."] = "找不到此標記的 Atlas-CFM 地圖。"
-L["Error loading AtlasLoot data."] = "載入 AtlasLoot 資料時發生錯誤。"
-L["Skipped an invalid entry in MarkerData.lua: [%d], line %d of that list."] = "已略過 MarkerData.lua 中的無效項目：[%d]，該清單的第 %d 行。"
-
 -- MarkerData.lua text
 L[" - East"]		   = " - 東"
 L[" - North"]		   = " - 北"

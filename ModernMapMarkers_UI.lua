@@ -40,6 +40,7 @@ local function CreateMarkerLabel()
 	markerLabel:SetHeight(60)
 
 	local areaLabel = WorldMapFrameAreaLabel
+	local labelFont = (areaLabel and areaLabel:GetFont()) or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 	if areaLabel then
 		markerLabel:SetPoint("TOP", areaLabel, "TOP", 0, 0)
 	else
@@ -62,7 +63,7 @@ local function CreateMarkerLabel()
 		if not tr then tr, tg, tb = areaLabel:GetTextColor() end
 		markerLabel.nameColor = {tr, tg, tb}
 	else
-		markerLabel.name:SetFont("Fonts\\FRIZQT__.TTF", 18, "OUTLINE, THICKOUTLINE")
+		markerLabel.name:SetFont(labelFont, 18, "OUTLINE, THICKOUTLINE")
 		markerLabel.name:SetShadowColor(0, 0, 0, 1)
 		markerLabel.name:SetShadowOffset(1, -1)
 		markerLabel.nameColor = {1, 0.82, 0}
@@ -71,14 +72,14 @@ local function CreateMarkerLabel()
 	markerLabel.info = markerLabel:CreateFontString(nil, "OVERLAY")
 	markerLabel.info:SetPoint("TOP", markerLabel.name, "BOTTOM", 0, -2)
 	markerLabel.info:SetJustifyH("CENTER")
-	markerLabel.info:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
+	markerLabel.info:SetFont(labelFont, 13, "OUTLINE")
 	markerLabel.info:SetShadowColor(0, 0, 0, 1)
 	markerLabel.info:SetShadowOffset(1, -1)
 
 	markerLabel.hint = markerLabel:CreateFontString(nil, "OVERLAY")
 	markerLabel.hint:SetPoint("TOP", markerLabel.info, "BOTTOM", 0, -2)
 	markerLabel.hint:SetJustifyH("CENTER")
-	markerLabel.hint:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
+	markerLabel.hint:SetFont(labelFont, 11, "OUTLINE")
 	markerLabel.hint:SetShadowColor(0, 0, 0, 1)
 	markerLabel.hint:SetShadowOffset(1, -1)
 	markerLabel.hint:SetTextColor(0.8, 0.8, 0.8)
@@ -203,6 +204,14 @@ local function FormatEntryInfo(info)
 	return format(" |cFF%02X%02X%02X(%s)|r", r * 255, g * 255, b * 255, text)
 end
 
+local function GetMenuEntryText(entry)
+	local text = entry.name
+	if entry.comment then
+		text = text .. " |cFF808080(" .. entry.comment .. ")|r"
+	end
+	return text .. FormatEntryInfo(entry.info)
+end
+
 local function OnMenuEntryClick()
 	local entry, pin = this.entry, menuPin
 	HideMarkerMenu()
@@ -288,6 +297,14 @@ local function GetMenuButton(index)
 	return button
 end
 
+local function RefreshMarkerMenu()
+	if not markerMenu or not menuPin then return end
+	for i = 1, getn(markerMenu.buttons) do
+		local button = markerMenu.buttons[i]
+		if button.entry then button.label:SetText(GetMenuEntryText(button.entry)) end
+	end
+end
+
 -- Opens the menu of a menu marker, or closes it if it is already open.
 function MMM.ToggleMarkerMenu(pin)
 	PlaySound("UChatScrollButton")
@@ -307,11 +324,7 @@ function MMM.ToggleMarkerMenu(pin)
 			count = count + 1
 			local button = GetMenuButton(count)
 			-- Icon, name, grey comment, level or faction.
-			local text = entry.name
-			if entry.comment then
-				text = text .. " |cFF808080(" .. entry.comment .. ")|r"
-			end
-			text = text .. FormatEntryInfo(entry.info)
+			local text = GetMenuEntryText(entry)
 			button.entry = entry
 			button.icon:SetTexture(MMM.TEXTURES[entry.kind])
 			button.label:SetTextColor(1, 0.82, 0)
@@ -351,6 +364,10 @@ end
 local function ApplyPOIFilter()
 	local db = ModernMapMarkersDB
 	if not db or db.showPointsOfInterest then return end
+
+	local continent = GetCurrentMapContinent()
+	if GetCurrentMapZone() ~= 0 or
+		(continent ~= 0 and continent ~= 1 and continent ~= 2) then return end
 
 	for i = 1, (NUM_WORLDMAP_POIS or 0) do
 		local poi = getglobal("WorldMapFramePOI" .. i)
@@ -464,6 +481,10 @@ end
 -- shows the marker's map and pulses the marker.
 
 local FIND_PANEL_WIDTH		= 280
+local FIND_SCROLLBAR_SPACE	= 16
+local FIND_ROW_TEXT_INSET	= 4
+local FIND_ROW_TEXT_GAP		= 8
+local FIND_SELECTOR_INSET	= 8
 local FIND_ROW_HEIGHT		= 16
 local FIND_MAX_VISIBLE_ROWS	= 14
 local FIND_BUTTON_HEIGHT	= 20
@@ -542,6 +563,15 @@ local function CreateFindPanel(anchorFrame)
 	findPanel:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 	findPanel:Hide()
 
+	local measureText = findPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	measureText:Hide()
+	local function MeasureFindText(text, fontString)
+		if not text or text == "" then return 0 end
+		measureText:SetFont(fontString:GetFont())
+		measureText:SetText(text)
+		return math.ceil(measureText:GetStringWidth()) + 4
+	end
+
 	local UpdateFindButtonStates
 	local RefreshFindList
 
@@ -570,7 +600,7 @@ local function CreateFindPanel(anchorFrame)
 
 	local listFrame = CreateFrame("Frame", "MMMFindList", findPanel)
 	listFrame:SetPoint("TOPLEFT", findPanel, "TOPLEFT", FIND_PANEL_PADDING, -FIND_LIST_AREA_TOP)
-	listFrame:SetPoint("BOTTOMRIGHT", findPanel, "BOTTOMRIGHT", -FIND_PANEL_PADDING - 16, FIND_PANEL_PADDING)
+	listFrame:SetPoint("BOTTOMRIGHT", findPanel, "BOTTOMRIGHT", -FIND_PANEL_PADDING - FIND_SCROLLBAR_SPACE, FIND_PANEL_PADDING)
 
 	local scrollBar = CreateFrame("EventFrame", "MMMFindScrollBar", findPanel, "MinimalScrollBar")
 	scrollBar:SetPoint("TOPRIGHT", findPanel, "TOPRIGHT", -FIND_PANEL_PADDING - 4, -FIND_LIST_AREA_TOP)
@@ -595,10 +625,8 @@ local function CreateFindPanel(anchorFrame)
 		hlTex:Hide()
 		row.hlTex = hlTex
 
-		-- Stops before the level column; long names are cut off, not wrapped.
 		local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		nameText:SetPoint("LEFT",  row, "LEFT",  4,   0)
-		nameText:SetPoint("RIGHT", row, "RIGHT", -82, 0)
 		nameText:SetJustifyH("LEFT")
 		nameText:SetJustifyV("MIDDLE")
 		nameText:SetWordWrap(false)
@@ -666,6 +694,41 @@ local function CreateFindPanel(anchorFrame)
 		end
 	end
 
+	local function SizeFindPanel()
+		local width = FIND_PANEL_WIDTH
+		local row = rowButtons[1]
+		for i = 1, getn(displayList) do
+			local slot = displayList[i]
+			local textWidth = MeasureFindText(slot.text, row.nameText)
+			if slot.kind == "name" and slot.lvlText ~= "" then
+				textWidth = textWidth + MeasureFindText(slot.lvlText, row.lvlText) + FIND_ROW_TEXT_GAP
+			end
+			width = max(width, textWidth + FIND_ROW_TEXT_INSET * 2 + FIND_PANEL_PADDING * 2 + FIND_SCROLLBAR_SPACE)
+		end
+		local continentButtons = {btnKalimdor, btnEK}
+		for i = 1, getn(continentButtons) do
+			local btn = continentButtons[i]
+			width = max(width, (MeasureFindText(btn.label:GetText(), btn.label) + FIND_SELECTOR_INSET * 2) * 2
+				+ FIND_BUTTON_SPACING + FIND_PANEL_PADDING * 2)
+		end
+		local visible = 0
+		for i = 1, numTypes do
+			if findTypeButtons[i]:IsShown() then visible = visible + 1 end
+		end
+		for i = 1, numTypes do
+			local btn = findTypeButtons[i]
+			if btn:IsShown() then
+				width = max(width, (MeasureFindText(btn.label:GetText(), btn.label) + FIND_SELECTOR_INSET * 2) * visible
+					+ FIND_BUTTON_SPACING * (visible - 1) + FIND_PANEL_PADDING * 2)
+			end
+		end
+		findPanel:SetWidth(math.ceil(width))
+		local halfWidth = (findPanel:GetWidth() - FIND_PANEL_PADDING * 2 - FIND_BUTTON_SPACING) / 2
+		btnKalimdor:SetWidth(halfWidth)
+		btnEK:SetWidth(halfWidth)
+		UpdateFindButtonStates()
+	end
+
 	local function DrawRows()
 		-- A row can scroll away from under the cursor without an OnLeave.
 		for i = 1, FIND_MAX_VISIBLE_ROWS do
@@ -686,7 +749,11 @@ local function CreateFindPanel(anchorFrame)
 				row.nameRow = nil
 				row.nameText:ClearAllPoints()
 				row.nameText:SetPoint("LEFT",  row, "LEFT",  4,   0)
-				row.nameText:SetPoint("RIGHT", row, "RIGHT", -82, 0)
+				local rowWidth = findPanel:GetWidth() - FIND_PANEL_PADDING * 2 - FIND_SCROLLBAR_SPACE
+				local levelWidth = MeasureFindText(slot.lvlText, row.lvlText)
+				row.lvlText:SetWidth(max(levelWidth, 1))
+				row.nameText:SetWidth(rowWidth - FIND_ROW_TEXT_INSET * 2
+					- (levelWidth > 0 and levelWidth + FIND_ROW_TEXT_GAP or 0))
 				row.nameText:SetTextColor(1, 1, 1)
 				row.nameText:SetText(slot.text)
 				row.lvlText:SetText(slot.lvlText)
@@ -702,7 +769,8 @@ local function CreateFindPanel(anchorFrame)
 				row.nameRow = rowButtons[i - 1]
 				row.nameText:ClearAllPoints()
 				row.nameText:SetPoint("LEFT",  row, "LEFT",  4, 0)
-				row.nameText:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+				row.nameText:SetWidth(findPanel:GetWidth() - FIND_PANEL_PADDING * 2
+					- FIND_SCROLLBAR_SPACE - FIND_ROW_TEXT_INSET * 2)
 				row.nameText:SetTextColor(0.55, 0.55, 0.55)
 				row.nameText:SetText(slot.text)
 				row.lvlText:SetText("")
@@ -740,7 +808,7 @@ local function CreateFindPanel(anchorFrame)
 		for i = 1, numTypes do
 			if hasType[FIND_TYPES[i].id] then visible = visible + 1 end
 		end
-		local width = (FIND_PANEL_WIDTH - FIND_PANEL_PADDING * 2 - FIND_BUTTON_SPACING * (visible - 1))
+		local width = (findPanel:GetWidth() - FIND_PANEL_PADDING * 2 - FIND_BUTTON_SPACING * (visible - 1))
 			/ max(visible, 1)
 		local previous
 		for i = 1, numTypes do
@@ -764,6 +832,7 @@ local function CreateFindPanel(anchorFrame)
 
 	RefreshFindList = function()
 		BuildDisplayList()
+		SizeFindPanel()
 		local total = getn(displayList)
 		local shown = min(total, FIND_MAX_VISIBLE_ROWS)
 		local range = total - shown
@@ -1012,5 +1081,7 @@ uiFrame:SetScript("OnEvent", function()
 	elseif event == "PLAYER_LEVEL_CHANGED" then
 		-- Level colours in the Find Marker panel depend on the player's level.
 		MMM.RefreshFindPanel()
+		MMM.RefreshVisibleTooltip()
+		RefreshMarkerMenu()
 	end
 end)

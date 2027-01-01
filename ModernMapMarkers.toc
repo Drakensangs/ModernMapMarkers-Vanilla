@@ -2,7 +2,7 @@
 ## Title: ModernMapMarkers
 ## Notes: Shows dungeon, raid, world boss, boat, zeppelin, tram & portal locations on the world map.
 ## Author: Original addon: tilr & Heallios; Vanilla 1.12.1 version: Drakensangs
-## Version: 1.67
+## Version: 1.68
 ## IconTexture: Interface\Icons\Ability_spy
 ## Dependencies: !!!ClassicAPI
 ## OptionalDeps: Atlas, Atlas-CFM, AtlasLoot, AtlasQuest, DungeonMapsVanilla, pfUI, pfQuest, Cartographer, Magnify, ShaguTweaks

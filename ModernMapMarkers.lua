@@ -98,7 +98,6 @@ local zoomTargetByAreaID	= {}		-- area ID -> {continent, zone index}
 local continentMapID		= {}		-- continent index -> continent map ID
 local continentByMapID		= {}		-- continent map ID -> continent index
 local trackedCreatureIDs	= {}		-- NPC IDs whose names the markers need
-local warnedEntries			= {}		-- invalid MarkerData entries already reported
 local markerPool			= {}
 local markerPoolCount		= 0
 local activeMarkers			= {}
@@ -411,16 +410,7 @@ local function BuildPointIndex()
 		for i = 1, (type(entries) == "table" and getn(entries) or 0) do
 			local entry = entries[i]
 			local ok, point = pcall(ResolvePoint, entry, continent)
-			if not ok then
-				-- A broken entry must not take the other markers down with it.
-				local id = tostring(continent) .. ":" .. i
-				if not warnedEntries[id] then
-					warnedEntries[id] = true
-					DEFAULT_CHAT_FRAME:AddMessage("|cFFFF0000ModernMapMarkers: " .. format(
-						L["Skipped an invalid entry in MarkerData.lua: [%d], line %d of that list."],
-						tonumber(continent) or 0, i) .. "|r")
-				end
-			elseif point then
+			if ok and point then
 				local mapID = entry[1]
 				local bucket = pointsByMapID[mapID]
 				if not bucket then

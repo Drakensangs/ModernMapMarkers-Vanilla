@@ -49,14 +49,6 @@ L["Show markers on the continent maps."] = "대륙 지도에 표시를 보여줍
 L["Marker Size"] = "표시 크기"
 L["Change the size of the markers on the world map."] = "세계 지도에 있는 표시의 크기를 변경합니다."
 
--- Chat messages
-L["No Atlas data found for \"%s\"."] = "\"%s\"의 Atlas 자료를 찾을 수 없습니다."
-L["Atlas-CFM map not found for \"%s\"."] = "\"%s\"의 Atlas-CFM 지도를 찾을 수 없습니다."
-L["Atlas-CFM: no map for this marker."] = "Atlas-CFM: 이 표시에 해당하는 지도가 없습니다."
-L["Atlas-CFM map not found for this marker."] = "이 표시의 Atlas-CFM 지도를 찾을 수 없습니다."
-L["Error loading AtlasLoot data."] = "AtlasLoot 자료를 불러오는 중 오류가 발생했습니다."
-L["Skipped an invalid entry in MarkerData.lua: [%d], line %d of that list."] = "MarkerData.lua의 잘못된 항목을 건너뛰었습니다: [%d], 해당 목록의 %d번째 줄."
-
 -- MarkerData.lua text
 L[" - East"]		   = " - 동쪽"
 L[" - North"]		   = " - 북쪽"

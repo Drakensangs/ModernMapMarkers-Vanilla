@@ -49,14 +49,6 @@ L["Show markers on the continent maps."] = "Affiche les marqueurs sur les cartes
 L["Marker Size"] = "Taille des marqueurs"
 L["Change the size of the markers on the world map."] = "Modifie la taille des marqueurs sur la carte du monde."
 
--- Chat messages
-L["No Atlas data found for \"%s\"."] = "Aucune donnée Atlas trouvée pour \"%s\"."
-L["Atlas-CFM map not found for \"%s\"."] = "Carte Atlas-CFM introuvable pour \"%s\"."
-L["Atlas-CFM: no map for this marker."] = "Atlas-CFM : aucune carte pour ce marqueur."
-L["Atlas-CFM map not found for this marker."] = "Carte Atlas-CFM introuvable pour ce marqueur."
-L["Error loading AtlasLoot data."] = "Erreur lors du chargement des données d'AtlasLoot."
-L["Skipped an invalid entry in MarkerData.lua: [%d], line %d of that list."] = "Entrée invalide ignorée dans MarkerData.lua : [%d], ligne %d de cette liste."
-
 -- MarkerData.lua text
 L[" - East"]		   = " - Est"
 L[" - North"]		   = " - Nord"
